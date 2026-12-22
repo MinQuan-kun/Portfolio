@@ -80,6 +80,302 @@ body {
     min-height: 100vh;
 }
 
+/* --- Hide Native Scrollbar (Replaced by Custom HUD Scrollbar) --- */
+html {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar {
+    display: none;
+}
+
+/* --- Custom Interactive Scrollbar HUD --- */
+.custom-scrollbar {
+    position: fixed;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 44vh;
+    min-height: 220px;
+    max-height: 420px;
+    width: 24px;
+    z-index: 950;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+}
+
+.csb-track {
+    position: relative;
+    width: 6px;
+    height: 100%;
+    border-radius: 9999px;
+    background: rgba(15, 23, 42, 0.10);
+    border: 1px solid var(--glass-border);
+    cursor: pointer;
+    transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+[data-theme="dark"] .csb-track {
+    background: rgba(148, 163, 184, 0.14);
+}
+
+.custom-scrollbar:hover .csb-track,
+.custom-scrollbar.dragging .csb-track {
+    width: 8px;
+}
+
+.csb-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 0%;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, #0284c7 0%, #6366f1 100%);
+    pointer-events: none;
+}
+
+[data-theme="dark"] .csb-fill {
+    background: linear-gradient(180deg, #38bdf8 0%, #818cf8 55%, #22d3ee 100%);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+}
+
+.csb-waypoints {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.csb-dot {
+    position: absolute;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--bg-color);
+    border: 2px solid var(--muted-color);
+    pointer-events: auto;
+    cursor: pointer;
+    transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.csb-dot.active {
+    border-color: var(--accent-color);
+    background: var(--accent-color);
+    transform: translate(-50%, -50%) scale(1.2);
+}
+
+.csb-dot:hover {
+    transform: translate(-50%, -50%) scale(1.45);
+    border-color: var(--accent-color);
+}
+
+.csb-dot::before {
+    content: attr(data-label);
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    transform: translateY(-50%) translateX(4px);
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--nav-bg);
+    border: 1px solid var(--glass-border);
+    color: var(--text-color);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    box-shadow: var(--shadow);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.csb-dot:hover::before {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+}
+
+.csb-thumb {
+    position: absolute;
+    left: 50%;
+    top: 0%;
+    transform: translate(-50%, -50%);
+    width: 14px;
+    height: 28px;
+    border-radius: 9999px;
+    background: #fff;
+    border: 2px solid #0284c7;
+    box-shadow: 0 2px 10px rgba(2, 132, 199, 0.35);
+    cursor: grab;
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+[data-theme="dark"] .csb-thumb {
+    background: #0f172a;
+    border-color: #38bdf8;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.55);
+}
+
+.csb-thumb:hover,
+.custom-scrollbar.dragging .csb-thumb {
+    cursor: grabbing;
+    transform: translate(-50%, -50%) scale(1.15);
+}
+
+.csb-percent {
+    position: absolute;
+    right: 22px;
+    top: 50%;
+    transform: translateY(-50%) translateX(4px);
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--text-color);
+    color: var(--bg-color);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.custom-scrollbar:hover .csb-percent,
+.custom-scrollbar.dragging .csb-percent {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+}
+
+/* 8-Bit Arcade Gaming Scrollbar HUD */
+.pixel-style .csb-track {
+    width: 10px;
+    border-radius: 0;
+    border: 2px solid #000;
+    background: repeating-linear-gradient(
+        0deg,
+        #e2e8f0 0px,
+        #e2e8f0 4px,
+        #cbd5e1 4px,
+        #cbd5e1 8px
+    );
+    box-shadow: 3px 3px 0 #000;
+}
+
+[data-theme="dark"] .pixel-style .csb-track {
+    border-color: #fff;
+    background: repeating-linear-gradient(
+        0deg,
+        #020617 0px,
+        #020617 4px,
+        #0f172a 4px,
+        #0f172a 8px
+    );
+    box-shadow: 3px 3px 0 #fff;
+}
+
+.pixel-style .csb-fill {
+    border-radius: 0;
+    box-shadow: none;
+    background: repeating-linear-gradient(
+        180deg,
+        #0284c7 0px,
+        #0284c7 5px,
+        #0ea5e9 5px,
+        #0ea5e9 10px
+    );
+}
+
+[data-theme="dark"] .pixel-style .csb-fill {
+    background: repeating-linear-gradient(
+        180deg,
+        #38bdf8 0px,
+        #38bdf8 5px,
+        #818cf8 5px,
+        #818cf8 10px
+    );
+}
+
+.pixel-style .csb-dot {
+    border-radius: 0;
+    width: 10px;
+    height: 10px;
+    border-color: #000;
+}
+
+[data-theme="dark"] .pixel-style .csb-dot {
+    border-color: #fff;
+}
+
+.pixel-style .csb-dot::before,
+.pixel-style .csb-percent {
+    border-radius: 0;
+    border: 2px solid #000;
+    box-shadow: 3px 3px 0 #000;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+}
+
+[data-theme="dark"] .pixel-style .csb-dot::before,
+[data-theme="dark"] .pixel-style .csb-percent {
+    border-color: #fff;
+    box-shadow: 3px 3px 0 #fff;
+}
+
+.pixel-style .csb-thumb {
+    border-radius: 0;
+    width: 18px;
+    height: 22px;
+    background: #0284c7;
+    border: 2px solid #000;
+    box-shadow: 3px 3px 0 #000;
+}
+
+[data-theme="dark"] .pixel-style .csb-thumb {
+    background: #38bdf8;
+    border-color: #fff;
+    box-shadow: 3px 3px 0 #fff;
+}
+
+/* Mobile: sleek top progress bar instead of side rail */
+@media (max-width: 768px) {
+    .custom-scrollbar {
+        right: auto;
+        left: 0;
+        top: 0;
+        transform: none;
+        width: 100%;
+        height: 3px;
+        min-height: 0;
+        max-height: none;
+        pointer-events: none;
+    }
+
+    .csb-track {
+        width: 100% !important;
+        height: 100%;
+        border-radius: 0;
+        border: none;
+        background: transparent;
+    }
+
+    .csb-fill {
+        height: 100% !important;
+        width: var(--mobile-scroll-progress, 0%);
+        border-radius: 0;
+        background: var(--gradient-text);
+    }
+
+    .csb-waypoints,
+    .csb-thumb {
+        display: none;
+    }
+}
+
 .container {
     width: 100%;
     max-width: 1140px;

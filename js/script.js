@@ -34,6 +34,7 @@ langBtn.addEventListener('click', () => {
 
     updateTypography();
     restartHeroTyping(currentLang);
+    updateCustomScrollbarLabels();
 });
 
 const styleToggleBtn = document.getElementById('style-toggle-btn');
@@ -643,3 +644,136 @@ if (document.readyState === 'loading') {
 
 window.addEventListener('scroll', scrollSpy);
 window.addEventListener('resize', scrollSpy);
+
+/**
+ * Custom Interactive Scrollbar HUD
+ */
+const customScrollbar = document.getElementById('custom-scrollbar');
+const csbTrack = customScrollbar ? customScrollbar.querySelector('.csb-track') : null;
+const csbFill = document.getElementById('csb-fill');
+const csbThumb = document.getElementById('csb-thumb');
+const csbPercent = document.getElementById('csb-percent');
+const csbWaypoints = document.getElementById('csb-waypoints');
+
+const sectionMeta = [
+    { id: 'hero', vi: 'Trang chủ', en: 'Home' },
+    { id: 'about', vi: 'Giới thiệu', en: 'About' },
+    { id: 'skills', vi: 'Kỹ năng', en: 'Skills' },
+    { id: 'projects', vi: 'Dự án', en: 'Projects' },
+    { id: 'achievements', vi: 'Thành tích', en: 'Achievements' },
+    { id: 'contact', vi: 'Liên hệ', en: 'Contact' }
+];
+
+function buildCustomScrollbarWaypoints() {
+    if (!csbWaypoints) return;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    csbWaypoints.innerHTML = '';
+
+    sectionMeta.forEach(item => {
+        const el = document.getElementById(item.id);
+        if (!el) return;
+        const targetY = item.id === 'hero' ? 0 : Math.min(maxScroll, Math.max(0, el.offsetTop - 80));
+        const pct = Math.min(100, Math.max(0, (targetY / maxScroll) * 100));
+
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'csb-dot';
+        dot.dataset.section = item.id;
+        dot.dataset.labelVi = item.vi;
+        dot.dataset.labelEn = item.en;
+        dot.setAttribute('data-label', item[currentLang] || item.vi);
+        dot.style.top = `${pct}%`;
+
+        dot.addEventListener('click', (e) => {
+            e.stopPropagation();
+            el.scrollIntoView({ behavior: 'smooth' });
+        });
+
+        csbWaypoints.appendChild(dot);
+    });
+}
+
+function updateCustomScrollbarLabels() {
+    if (!csbWaypoints) return;
+    csbWaypoints.querySelectorAll('.csb-dot').forEach(dot => {
+        dot.setAttribute('data-label', dot.getAttribute(`data-label-${currentLang}`) || dot.getAttribute('data-label-vi'));
+    });
+}
+
+function updateCustomScrollbar() {
+    if (!customScrollbar || !csbFill || !csbThumb) return;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const currentScroll = window.scrollY || window.pageYOffset;
+    const pct = Math.min(100, Math.max(0, (currentScroll / maxScroll) * 100));
+
+    csbFill.style.height = `${pct}%`;
+    csbFill.style.setProperty('--mobile-scroll-progress', `${pct}%`);
+    csbThumb.style.top = `${pct}%`;
+    if (csbPercent) {
+        csbPercent.textContent = `${Math.round(pct)}%`;
+    }
+
+    if (csbWaypoints) {
+        let activeId = 'hero';
+        sectionMeta.forEach(item => {
+            const el = document.getElementById(item.id);
+            if (el && currentScroll >= el.offsetTop - 160) {
+                activeId = item.id;
+            }
+        });
+        if (currentScroll >= maxScroll - 20) activeId = 'contact';
+
+        csbWaypoints.querySelectorAll('.csb-dot').forEach(dot => {
+            dot.classList.toggle('active', dot.dataset.section === activeId);
+        });
+    }
+}
+
+if (customScrollbar && csbTrack && csbThumb) {
+    let isDragging = false;
+
+    const scrollToClientY = (clientY) => {
+        const rect = csbTrack.getBoundingClientRect();
+        const ratio = Math.min(1, Math.max(0, (clientY - rect.top) / rect.height));
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        window.scrollTo({ top: ratio * maxScroll, behavior: 'auto' });
+    };
+
+    csbThumb.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        isDragging = true;
+        customScrollbar.classList.add('dragging');
+    });
+
+    csbTrack.addEventListener('click', (e) => {
+        if (e.target === csbThumb) return;
+        scrollToClientY(e.clientY);
+    });
+
+    window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        scrollToClientY(e.clientY);
+    });
+
+    window.addEventListener('mouseup', () => {
+        if (isDragging) {
+            isDragging = false;
+            customScrollbar.classList.remove('dragging');
+        }
+    });
+
+    window.addEventListener('scroll', updateCustomScrollbar, { passive: true });
+    window.addEventListener('resize', () => {
+        buildCustomScrollbarWaypoints();
+        updateCustomScrollbar();
+    });
+
+    // Rebuild waypoints after dynamic content/fonts settle
+    window.addEventListener('load', () => {
+        buildCustomScrollbarWaypoints();
+        updateCustomScrollbar();
+    });
+    buildCustomScrollbarWaypoints();
+    updateCustomScrollbar();
+}
