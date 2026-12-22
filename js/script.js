@@ -6,7 +6,7 @@ darkmodeBtn.addEventListener('click', () => {
     const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
 
     document.documentElement.setAttribute('data-theme', newTheme);
-    modeIcon.src = newTheme === 'dark' ? 'assets/img/moon.png' : 'assets/img/sun.png';
+    modeIcon.src = newTheme === 'dark' ? 'assets/img/sun.png' : 'assets/img/moon.png';
 
     darkmodeBtn.style.transform = 'scale(0.9)';
     setTimeout(() => darkmodeBtn.style.transform = 'scale(1.1)', 100);
@@ -128,35 +128,75 @@ styleToggleBtn.addEventListener('click', () => {
 
 const mascot = document.getElementById('mascot');
 const navContainer = document.querySelector('.nav-container');
+const navBrand = document.querySelector('.nav-brand');
+const navRight = document.querySelector('.nav-right');
 
-if (mascot) {
+function resetMascotPosition() {
+    if (!mascot) return;
+    mascot.style.position = '';
+    mascot.style.left = '';
+    mascot.style.top = '';
+    mascot.style.transform = '';
+}
+
+if (mascot && navContainer) {
     mascot.addEventListener('click', () => {
+        if (mascot.dataset.teleporting === 'true') return;
+        mascot.dataset.teleporting = 'true';
+
         mascot.style.opacity = '0';
         mascot.style.pointerEvents = 'none';
 
         setTimeout(() => {
-            const containerWidth = navContainer.offsetWidth;
-            const containerHeight = navContainer.offsetHeight;
+            const containerRect = navContainer.getBoundingClientRect();
+            const brandRect = navBrand ? navBrand.getBoundingClientRect() : null;
+            const rightRect = navRight ? navRight.getBoundingClientRect() : null;
+            const mascotWidth = mascot.offsetWidth || 30;
 
-            const randomX = Math.floor(Math.random() * (containerWidth - 100)) + 20;
+            const safeStart = brandRect ? (brandRect.right - containerRect.left + 12) : 20;
+            const safeEnd = rightRect ? (rightRect.left - containerRect.left - mascotWidth - 12) : (containerRect.width - mascotWidth - 20);
 
-            mascot.style.position = 'absolute';
-            mascot.style.left = `${randomX}px`;
-            mascot.style.top = '50%';
-            mascot.style.transform = 'translateY(-50%)';
+            if (safeEnd > safeStart + 10) {
+                const randomX = Math.floor(Math.random() * (safeEnd - safeStart)) + safeStart;
+                mascot.style.position = 'absolute';
+                mascot.style.left = `${randomX}px`;
+                mascot.style.top = '50%';
+                mascot.style.transform = 'translateY(-50%)';
+
+                mascot.animate([
+                    { transform: 'translateY(-50%) scale(0)' },
+                    { transform: 'translateY(-50%) scale(1.2)' },
+                    { transform: 'translateY(-50%) scale(1)' }
+                ], {
+                    duration: 500,
+                    easing: 'cubic-bezier(0.175, 0.885, 0.32, 1.275)'
+                });
+            } else {
+                resetMascotPosition();
+                mascot.animate([
+                    { transform: 'scale(0)' },
+                    { transform: 'scale(1.2)' },
+                    { transform: 'scale(1)' }
+                ], {
+                    duration: 500,
+                    easing: 'cubic-bezier(0.175, 0.885, 0.32, 1.275)'
+                });
+            }
 
             mascot.style.opacity = '1';
             mascot.style.pointerEvents = 'auto';
-
-            mascot.animate([
-                { transform: 'translateY(-50%) scale(0)' },
-                { transform: 'translateY(-50%) scale(1.2)' },
-                { transform: 'translateY(-50%) scale(1)' }
-            ], {
-                duration: 500,
-                easing: 'cubic-bezier(0.175, 0.885, 0.32, 1.275)'
-            });
+            mascot.dataset.teleporting = 'false';
         }, 2000);
+    });
+
+    window.addEventListener('resize', () => {
+        if (mascot.style.position === 'absolute' && navRight) {
+            const mascotRect = mascot.getBoundingClientRect();
+            const rightRect = navRight.getBoundingClientRect();
+            if (mascotRect.right + 8 > rightRect.left) {
+                resetMascotPosition();
+            }
+        }
     });
 }
 
@@ -287,51 +327,73 @@ function updateShapeGridActive() {
     }
 }
 
-function updatePixelSnowActive() {
-    const containerEl = document.getElementById('pixelsnow-container');
-    if (!containerEl) return;
+let cyberCodeInstance = null;
+
+function updateCyberCodeActive() {
+    const canvasEl = document.getElementById('cybercode-canvas');
+    if (!canvasEl) return;
 
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     const isGaming = document.body.classList.contains('pixel-style');
 
     if (isDark && !isGaming) {
-        document.body.classList.add('pixelsnow-active');
+        document.body.classList.add('cybercode-active');
 
-        if (!window._pixelSnowInstance && typeof window.PixelSnow !== 'undefined') {
-            window._pixelSnowInstance = new window.PixelSnow(containerEl, {
-                color: '#ffffff',
-                flakeSize: 0.012,
-                minFlakeSize: 1.5,
-                pixelResolution: 200,
-                speed: 1.25,
-                depthFade: 8,
-                farPlane: 20,
-                brightness: 1,
-                gamma: 0.4545,
-                density: 0.3,
-                variant: 'square',
-                direction: 125
+        if (!cyberCodeInstance && typeof CyberCode !== 'undefined') {
+            cyberCodeInstance = new CyberCode(canvasEl, {
+                fontSize: 13,
+                columnWidth: 22,
+                speed: 0.65
             });
-        } else if (window._pixelSnowInstance) {
-            window._pixelSnowInstance.start();
+        } else if (cyberCodeInstance) {
+            cyberCodeInstance.start();
         }
     } else {
-        document.body.classList.remove('pixelsnow-active');
-        if (window._pixelSnowInstance) {
-            window._pixelSnowInstance.stop();
+        document.body.classList.remove('cybercode-active');
+        if (cyberCodeInstance) {
+            cyberCodeInstance.stop();
+        }
+    }
+}
+
+let pixelStarfieldInstance = null;
+
+function updatePixelStarfieldActive() {
+    const canvasEl = document.getElementById('pixelstarfield-canvas');
+    if (!canvasEl) return;
+
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const isGaming = document.body.classList.contains('pixel-style');
+
+    if (isDark && isGaming) {
+        document.body.classList.add('pixelstarfield-active');
+
+        if (!pixelStarfieldInstance && typeof PixelStarfield !== 'undefined') {
+            pixelStarfieldInstance = new PixelStarfield(canvasEl, {
+                speed: 0.55
+            });
+        } else if (pixelStarfieldInstance) {
+            pixelStarfieldInstance.start();
+        }
+    } else {
+        document.body.classList.remove('pixelstarfield-active');
+        if (pixelStarfieldInstance) {
+            pixelStarfieldInstance.stop();
         }
     }
 }
 
 function updateBackgroundEffects() {
     updateShapeGridActive();
-    updatePixelSnowActive();
+    updateCyberCodeActive();
+    updatePixelStarfieldActive();
 }
 
 
 function initInteractiveEffects() {
-    // 1. TargetCursor hoạt động liên tục trên mọi chế độ
-    if (typeof TargetCursor !== 'undefined' && !window._targetCursor) {
+    // 1. TargetCursor hoạt động trên thiết bị desktop (không phải màn hình cảm ứng)
+    const isTouchDevice = window.matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window && navigator.maxTouchPoints > 0);
+    if (!isTouchDevice && typeof TargetCursor !== 'undefined' && !window._targetCursor) {
         window._targetCursor = new TargetCursor({
             targetSelector: 'a, button, .btn, .btn-icon, .contact-btn, .btn-cert-view, .filter-btn, #mascot',
             cursorColor: '#ffffff',
@@ -401,8 +463,46 @@ function initInteractiveEffects() {
 /**
  * Unified Scroll Spy
  */
-const navLinks = document.querySelectorAll('.nav-links a');
+const navLinks = document.querySelectorAll('.nav-links a, .mobile-nav-links a');
 const sections = document.querySelectorAll('section[id]');
+
+/**
+ * Mobile Navigation Drawer
+ */
+const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
+const mobileDrawer = document.getElementById('mobile-drawer');
+
+function setMobileMenuOpen(isOpen) {
+    if (!mobileMenuToggle || !mobileDrawer) return;
+    mobileMenuToggle.classList.toggle('open', isOpen);
+    mobileDrawer.classList.toggle('open', isOpen);
+    mobileMenuToggle.setAttribute('aria-expanded', String(isOpen));
+    mobileDrawer.setAttribute('aria-hidden', String(!isOpen));
+}
+
+if (mobileMenuToggle && mobileDrawer) {
+    mobileMenuToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = !mobileDrawer.classList.contains('open');
+        setMobileMenuOpen(isOpen);
+    });
+
+    mobileDrawer.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => setMobileMenuOpen(false));
+    });
+
+    document.addEventListener('click', (e) => {
+        if (mobileDrawer.classList.contains('open') && !mobileDrawer.contains(e.target) && !mobileMenuToggle.contains(e.target)) {
+            setMobileMenuOpen(false);
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && mobileDrawer.classList.contains('open')) {
+            setMobileMenuOpen(false);
+        }
+    });
+}
 
 function scrollSpy() {
     const scrollPos = window.scrollY || window.pageYOffset;

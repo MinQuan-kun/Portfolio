@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Saira:wght@400;700&family=Saira+Extra+Condensed:wght@400;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Press+Start+2P&family=Saira+Extra+Condensed:wght@400;700&family=Saira:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css">
@@ -18,7 +18,8 @@
 <body>
   <!-- Dynamic Backgrounds -->
   <canvas id="shapegrid-canvas" class="shapegrid-canvas"></canvas>
-  <div id="pixelsnow-container" class="pixelsnow-canvas-container"></div>
+  <canvas id="cybercode-canvas" class="cybercode-canvas"></canvas>
+  <canvas id="pixelstarfield-canvas" class="pixelstarfield-canvas"></canvas>
 
   <!-- Navigation-->
   <nav id="navbar" class="navbar">
@@ -54,13 +55,33 @@
             <span class="game-icon">🎮</span>
           </button>
 
-          <button id="darkmode-toggle" class="btn-icon" title="Toggle Dark Mode">
+          <button id="darkmode-toggle" class="btn-icon" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">
             <img src="assets/img/sun.png" alt="DarkMode" id="mode-icon">
+          </button>
+
+          <button id="mobile-menu-toggle" class="btn-icon mobile-menu-btn" title="Menu"
+            aria-label="Toggle Navigation Menu" aria-expanded="false">
+            <span class="hamburger-lines" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+            </span>
           </button>
         </div>
       </div>
     </div>
   </nav>
+
+  <!-- Mobile Navigation Drawer -->
+  <div id="mobile-drawer" class="mobile-drawer" aria-hidden="true">
+    <ul class="mobile-nav-links">
+      <li><a href="#about" data-vi="Giới thiệu" data-en="About me">Giới thiệu</a></li>
+      <li><a href="#skills" data-vi="Kỹ năng" data-en="Skills">Kỹ năng</a></li>
+      <li><a href="#projects" data-vi="Dự án" data-en="Projects">Dự án</a></li>
+      <li><a href="#achievements" data-vi="Thành tích" data-en="Achievements">Thành tích</a></li>
+      <li><a href="#contact" data-vi="Liên hệ" data-en="Contact">Liên hệ</a></li>
+    </ul>
+  </div>
 
   <!-- Hero-->
   <section class="hero" id="hero">
@@ -101,7 +122,7 @@
             <p data-vi="Năm học" data-en="Year">Năm học</p>
           </div>
           <div class="hero-stat">
-            <h3>Software| Website| Game</h3>
+            <h3>Software | Website | Game</h3>
             <p data-vi="Đam mê" data-en="Passion">Đam mê</p>
           </div>
         </div>
@@ -121,7 +142,6 @@
         <div class="about-image">
           <div class="image-frame">
             <img src="assets/img/avatar.jpg" alt="Nguyễn Hữu Minh Quân" id="about-avatar" class="main-img">
-            <img src="assets/img/miku-frame2.png" alt="Frame" class="miku-decorative-frame">
           </div>
           <div class="gpa-badge">
             <span class="label">GPA:</span>
@@ -575,7 +595,8 @@
             <img src="assets/img/QuanLyTienDo.png" alt="Ứng dụng Quản Lý Tiến Độ" class="project-img">
             <div class="project-overlay">
               <div class="overlay-links">
-                <a href="https://github.com/MinQuan-kun/QuanLyTienDo-Desktop/releases" target="_blank" class="btn-detail">DOWNLOAD</a>
+                <a href="https://github.com/MinQuan-kun/QuanLyTienDo-Desktop/releases" target="_blank"
+                  class="btn-detail">DOWNLOAD</a>
 
                 <a href="https://github.com/minquan-kun/quanlytiendo-desktop" target="_blank"
                   class="btn-detail">GITHUB</a>
@@ -602,6 +623,7 @@
         </div>
 
       </div>
+    </div>
   </section>
 
   <!-- Achievements Section -->
@@ -778,7 +800,7 @@
             </a>
             <a href="tel:0966846502" class="contact-btn phone">
               <span class="icon">📞</span>
-              <span>SĐT: 0966.846.502</span>
+              <span data-vi="SĐT: 0966.846.502" data-en="Phone: 0966.846.502">SĐT: 0966.846.502</span>
             </a>
             <a href="mailto:minquan2705@gmail.com" class="contact-btn email">
               <span class="icon">📧</span>
@@ -823,7 +845,8 @@
   <script src="js/ShapeGrid.js"></script>
   <script src="js/SpotlightCard.js"></script>
   <script src="js/TargetCursor.js"></script>
-  <script type="module" src="js/PixelSnow.js"></script>
+  <script src="js/CyberCode.js"></script>
+  <script src="js/PixelStarfield.js"></script>
 
   <script src="js/script.js"></script>
 </body>
