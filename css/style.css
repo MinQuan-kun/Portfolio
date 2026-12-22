@@ -64,7 +64,7 @@ html {
 
 html,
 body {
-    overflow-x: hidden;
+    overflow-x: clip;
     max-width: 100%;
 }
 
@@ -81,13 +81,17 @@ body {
 }
 
 /* --- Hide Native Scrollbar (Replaced by Custom HUD Scrollbar) --- */
-html {
+html,
+body {
     scrollbar-width: none;
     -ms-overflow-style: none;
 }
 
-html::-webkit-scrollbar {
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
     display: none;
+    width: 0;
+    height: 0;
 }
 
 /* --- Custom Interactive Scrollbar HUD --- */
